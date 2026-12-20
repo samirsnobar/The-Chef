@@ -1,1 +1,2127 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>لوحة إدارة — The Chef</title>
+  <meta name="description" content="لوحة إدارة المنيو الإلكتروني لمطعم The Chef Fast Food — مرتبطة مع Firebase Auth و Firestore." />
+  <meta name="theme-color" content="#0A0A0A" id="metaThemeColor" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ======================================================================
+       THE CHEF ADMIN PANEL — FIREBASE AUTH + FIRESTORE
+       Visual Identity: #F7E500 Electric Yellow | #080808 Deep Black
+    ====================================================================== */
+    :root {
+      --brand-yellow: #F7E500;
+      --brand-yellow-hover: #FFE829;
+      --brand-yellow-strong: #E4CF00;
+      --brand-black: #0A0A0A;
+
+      --save-green: #149A58;
+      --save-green-hover: #17B265;
+      --danger-red: #C61C1C;
+      --danger-red-hover: #DC2626;
+
+      --font-ar: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      --font-en: "Barlow Condensed", "Cairo", system-ui, sans-serif;
+
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --transition: 180ms var(--ease);
+
+      /* Dark Mode (Default) */
+      --bg: #080808;
+      --card: #141414;
+      --card-inner: #0E0E0E;
+      --input-bg: #0A0A0A;
+      --border: #262626;
+      --border-strong: #383838;
+      --text: #FAF9F2;
+      --text-muted: #A9A696;
+      --text-subtle: #787568;
+      --status-green: #22C55E;
+      --header-border: rgba(247, 229, 0, 0.55);
+      --tab-shadow: 0 10px 26px rgba(247, 229, 0, 0.24);
+      --backdrop: rgba(0, 0, 0, 0.78);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F5F2E8;
+      --card: #FFFFFF;
+      --card-inner: #F9F7F0;
+      --input-bg: #FFFFFF;
+      --border: #E0D7BC;
+      --border-strong: #CBBFA0;
+      --text: #11110E;
+      --text-muted: #575447;
+      --text-subtle: #787464;
+      --status-green: #15803D;
+      --header-border: #0E0E0C;
+      --tab-shadow: 0 8px 20px rgba(247, 229, 0, 0.35);
+      --backdrop: rgba(16, 15, 10, 0.52);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-ar);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 14px 12px calc(36px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms var(--ease), color 220ms var(--ease);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ======================================================================
+       SIMPLE LOGIN SCREEN (Username/Email + Password — Firebase Auth)
+    ====================================================================== */
+    .auth-screen {
+      min-height: calc(100dvh - 50px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1.5px solid var(--header-border);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: panelIn 260ms var(--ease);
+    }
+
+    html[data-theme="light"] .login-card {
+      box-shadow: 0 12px 32px rgba(28, 24, 10, 0.12);
+    }
+
+    .login-top-row {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: -18px;
+    }
+
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--brand-yellow);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 5px rgba(247, 229, 0, 0.14);
+    }
+
+    .login-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .login-headings {
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: var(--brand-yellow);
+      line-height: 1.25;
+    }
+
+    html[data-theme="light"] .login-title {
+      color: #0E0E0C;
+    }
+
+    .login-sub {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .login-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .login-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-field-icon {
+      position: absolute;
+      right: 14px;
+      color: var(--text-subtle);
+      display: flex;
+      pointer-events: none;
+    }
+
+    .login-field .field-input {
+      padding-right: 42px;
+      padding-left: 14px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .login-field--pass .field-input {
+      padding-left: 44px;
+    }
+
+    .pass-toggle {
+      position: absolute;
+      left: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--transition), background-color var(--transition);
+    }
+
+    .pass-toggle:hover {
+      color: var(--brand-yellow);
+      background: rgba(247, 229, 0, 0.08);
+    }
+
+    html[data-theme="light"] .pass-toggle:hover {
+      color: #0E0E0C;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .login-error {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(198, 28, 28, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.55);
+      color: #FCA5A5;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    html[data-theme="light"] .login-error {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #F87171;
+    }
+
+    .auth-loading {
+      min-height: calc(100dvh - 50px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--border-strong);
+      border-top-color: var(--brand-yellow);
+      animation: spin 720ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ======================================================================
+       ADMIN DASHBOARD SHELL
+    ====================================================================== */
+    .admin-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-header {
+      background: var(--card);
+      border: 1.5px solid var(--header-border);
+      border-radius: var(--radius-xl);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] .admin-header {
+      box-shadow: 0 6px 20px rgba(28, 24, 10, 0.08);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .header-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2.5px solid var(--brand-yellow);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(247, 229, 0, 0.16);
+    }
+
+    .header-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .header-text {
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: clamp(1rem, 3.8vw, 1.18rem);
+      font-weight: 900;
+      color: var(--brand-yellow);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    html[data-theme="light"] .header-title {
+      color: #0E0E0C;
+    }
+
+    .header-stats {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--status-green);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--card-inner);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--brand-yellow);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .logout-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--danger-red);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition), transform var(--transition);
+      white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger-red-hover);
+    }
+
+    .logout-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ======================================================================
+       3-TAB NAVIGATION BAR
+    ====================================================================== */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--text);
+      font-size: clamp(0.84rem, 3.1vw, 0.95rem);
+      font-weight: 800;
+      transition: background-color var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn.active {
+      background: var(--brand-yellow);
+      border-color: var(--brand-yellow);
+      color: #0A0A0A;
+      box-shadow: var(--tab-shadow);
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: panelIn 220ms var(--ease);
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--brand-yellow);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    html[data-theme="light"] .panel-title {
+      color: #0E0E0C;
+    }
+
+    .panel-title svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--brand-yellow);
+    }
+
+    html[data-theme="light"] .panel-title svg {
+      color: #0E0E0C;
+    }
+
+    /* ======================================================================
+       FORMS, INPUTS, IMAGE PICKERS & BUTTONS
+    ====================================================================== */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .field-input,
+    .field-select {
+      min-height: 50px;
+    }
+
+    .field-textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--brand-yellow);
+      box-shadow: 0 0 0 2px rgba(247, 229, 0, 0.16);
+    }
+
+    html[data-theme="light"] .field-input:focus,
+    html[data-theme="light"] .field-select:focus,
+    html[data-theme="light"] .field-textarea:focus {
+      border-color: #0E0E0C;
+      box-shadow: 0 0 0 2px rgba(247, 229, 0, 0.35);
+    }
+
+    .field-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A9A696' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 14px center;
+      padding-left: 40px;
+    }
+
+    .field-input[type="number"] {
+      direction: ltr;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upload-picker {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed rgba(247, 229, 0, 0.55);
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    html[data-theme="light"] .upload-picker {
+      border-color: #8A7F00;
+    }
+
+    .upload-picker:hover {
+      border-color: var(--brand-yellow);
+      background: rgba(247, 229, 0, 0.06);
+    }
+
+    .upload-picker svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--brand-yellow);
+    }
+
+    html[data-theme="light"] .upload-picker svg {
+      color: #0E0E0C;
+    }
+
+    .upload-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+    }
+
+    .upload-preview img {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #1B1B1B;
+    }
+
+    .upload-preview-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .upload-preview-info strong {
+      display: block;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--brand-yellow);
+      color: #0A0A0A;
+      font-size: 1.02rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(247, 229, 0, 0.22);
+      transition: background-color var(--transition), transform var(--transition), opacity var(--transition);
+    }
+
+    .primary-btn:hover {
+      background: var(--brand-yellow-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .save-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--save-green);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition), transform var(--transition), opacity var(--transition);
+    }
+
+    .save-btn:hover {
+      background: var(--save-green-hover);
+    }
+
+    .save-btn:active {
+      transform: scale(0.96);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .save-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .danger-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-red);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .danger-btn:hover {
+      background: var(--danger-red-hover);
+    }
+
+    .danger-btn:active {
+      transform: scale(0.95);
+    }
+
+    .trash-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-red);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .trash-btn:hover {
+      background: var(--danger-red-hover);
+    }
+
+    .trash-btn:active {
+      transform: scale(0.94);
+    }
+
+    .trash-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .sr-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ======================================================================
+       EDIT LISTS (Categories & Prices)
+    ====================================================================== */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-edit-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1C1C1C;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .row-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cat-edit-top .field-input {
+      min-height: 44px;
+      height: 44px;
+      padding: 0 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-edit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .change-photo-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: var(--save-green);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .change-photo-btn:hover {
+      background: var(--save-green-hover);
+    }
+
+    .change-photo-btn:active {
+      transform: scale(0.96);
+    }
+
+    .change-photo-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .cat-group-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--brand-yellow);
+    }
+
+    html[data-theme="light"] .cat-group-head {
+      border-bottom-color: #0E0E0C;
+    }
+
+    .cat-group-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-edit-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-edit-top .field-input {
+      min-height: 44px;
+      height: 44px;
+      padding: 0 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .price-row-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .price-row-wrap .field-input {
+      min-height: 46px;
+      height: 46px;
+      padding: 0 14px 0 52px;
+    }
+
+    .price-suffix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--brand-yellow);
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .price-suffix {
+      color: #575447;
+    }
+
+    .item-edit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* ======================================================================
+       CONFIRM MODAL & TOAST
+    ====================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 200ms var(--ease);
+    }
+
+    .modal-overlay.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cancel-btn {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--card-inner);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .cancel-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      z-index: 200;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: #141414;
+      color: #F7E500;
+      border: 1px solid rgba(247, 229, 0, 0.45);
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 200ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast.error {
+      background: #2C0B0E;
+      color: #FFD5D8;
+      border-color: rgba(220, 38, 38, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= AUTH LOADING STATE ======================= -->
+  <div class="auth-loading" id="authLoading">
+    <div class="spinner" aria-hidden="true"></div>
+    <span>جاري التحقق من الجلسة...</span>
+  </div>
+
+  <!-- ======================= SIMPLE ADMIN LOGIN SCREEN ======================= -->
+  <section class="auth-screen" id="loginScreen" hidden aria-label="تسجيل دخول الإدارة">
+    <div class="login-card">
+      <div class="login-top-row">
+        <button type="button" class="icon-btn" id="loginThemeToggleBtn" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="login-logo">
+        <img id="loginLogoImg" src="" alt="Chef kamel mhanna" />
+      </div>
+
+      <div class="login-headings">
+        <h1 class="login-title">تسجيل دخول الإدارة</h1>
+        <p class="login-sub">The Chef</p>
+      </div>
+
+      <form class="login-form" id="loginForm" novalidate>
+        <div class="login-field">
+          <span class="login-field-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <input type="text" class="field-input" id="loginUsername" placeholder="اسم المستخدم / البريد الإلكتروني" autocomplete="username" required />
+        </div>
+
+        <div class="login-field login-field--pass">
+          <span class="login-field-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <input type="password" class="field-input" id="loginPassword" placeholder="كلمة المرور" autocomplete="current-password" required />
+          <button type="button" class="pass-toggle" id="togglePasswordBtn" aria-label="إظهار أو إخفاء كلمة المرور">
+            <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eyeClosedIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="login-error" id="loginError" hidden role="alert"></div>
+
+        <button type="submit" class="primary-btn" id="loginSubmitBtn">تسجيل الدخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ======================= ADMIN DASHBOARD (HIDDEN UNTIL AUTH) ======================= -->
+  <div class="admin-shell" id="adminApp" hidden>
+
+    <!-- Header Card -->
+    <header class="admin-header">
+      <div class="header-brand">
+        <div class="header-logo">
+          <img id="adminLogoImg" src="" alt="Chef kamel mhanna" />
+        </div>
+        <div class="header-text">
+          <h1 class="header-title">لوحة إدارة - The Chef</h1>
+          <div class="header-stats" id="adminStats">0 أقسام • 0 صنف</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button type="button" class="logout-btn" id="logoutBtn">خروج</button>
+      </div>
+    </header>
+
+    <!-- 3-Tab Navigation -->
+    <nav class="tab-bar" role="tablist" aria-label="أقسام لوحة الإدارة">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="categories">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm4 10h-2v2h-2v-2H8v-2h2v-2h2v2h2v2z"/>
+        </svg>
+        <span>إضافة قسم</span>
+      </button>
+
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="add-item">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+        </svg>
+        <span>إضافة صنف</span>
+      </button>
+
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="prices">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/>
+        </svg>
+        <span>تعديل الأسعار</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Categories -->
+    <section class="tab-panel" id="tab-categories" role="tabpanel">
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm4 10h-2v2h-2v-2H8v-2h2v-2h2v2h2v2z"/>
+          </svg>
+          <span>إضافة قسم جديد</span>
+        </h2>
+
+        <form class="form-stack" id="addCategoryForm">
+          <input type="text" class="field-input" id="newCatName" placeholder="اسم القسم (مثلاً: مشروبات، ساندويش...)" required autocomplete="off" />
+
+          <label class="upload-picker" for="newCatImageInput">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+            <span id="newCatImageLabel">اختر صورة القسم من الاستوديو (ضغط تلقائي)</span>
+          </label>
+          <input type="file" id="newCatImageInput" class="sr-file-input" accept="image/*" />
+
+          <div class="upload-preview" id="newCatPreview" hidden>
+            <img id="newCatPreviewImg" src="" alt="معاينة صورة القسم" />
+            <div class="upload-preview-info">
+              <strong>تم ضغط الصورة بنجاح</strong>
+              <span id="newCatPreviewMeta">جاهزة للحفظ</span>
+            </div>
+            <button type="button" class="cancel-btn" id="clearNewCatImgBtn" style="padding:0 12px;height:36px;">إزالة</button>
+          </div>
+
+          <button type="submit" class="primary-btn" id="addCategoryBtn">إضافة القسم فوراً</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>تعديل اسم وصورة الأقسام الحالية</span>
+        </h2>
+
+        <div class="list-stack" id="categoriesEditList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Add Item -->
+    <section class="tab-panel" id="tab-add-item" role="tabpanel" hidden>
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+          </svg>
+          <span>إضافة منتج / صنف جديد</span>
+        </h2>
+
+        <form class="form-stack" id="addItemForm">
+          <select class="field-select" id="newItemCategory" required aria-label="اختر القسم"></select>
+          <input type="text" class="field-input" id="newItemName" placeholder="اسم المنتج" required autocomplete="off" />
+          <input type="number" class="field-input" id="newItemPrice" placeholder="السعر (مثلاً: 45000)" min="0" step="any" required inputmode="decimal" />
+          <textarea class="field-textarea" id="newItemDesc" placeholder="وصف الصنف (اختياري)"></textarea>
+
+          <label class="upload-picker" for="newItemImageInput">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
+            </svg>
+            <span id="newItemImageLabel">اختر صورة المنتج من الاستوديو (ضغط تلقائي)</span>
+          </label>
+          <input type="file" id="newItemImageInput" class="sr-file-input" accept="image/*" />
+
+          <div class="upload-preview" id="newItemPreview" hidden>
+            <img id="newItemPreviewImg" src="" alt="معاينة صورة المنتج" />
+            <div class="upload-preview-info">
+              <strong>تم ضغط الصورة بنجاح</strong>
+              <span id="newItemPreviewMeta">جاهزة للحفظ</span>
+            </div>
+            <button type="button" class="cancel-btn" id="clearNewItemImgBtn" style="padding:0 12px;height:36px;">إزالة</button>
+          </div>
+
+          <button type="submit" class="primary-btn" id="addItemBtn">إضافة المنتج فوراً</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Edit Prices & Items -->
+    <section class="tab-panel" id="tab-prices" role="tabpanel" hidden>
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/>
+          </svg>
+          <span>تعديل الأسعار والأصناف</span>
+        </h2>
+
+        <div class="list-stack" id="pricesEditList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="confirmModalTitle">تأكيد الحذف</h3>
+      <p class="modal-desc" id="confirmModalDesc">هل أنت متأكد من المتابعة؟</p>
+      <div class="modal-actions">
+        <button type="button" class="danger-btn" id="confirmYesBtn" style="height:44px;width:100%;">نعم، احذف</button>
+        <button type="button" class="cancel-btn" id="confirmNoBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut,
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      writeBatch,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    /* ------------------------------------------------------------------
+       1. إعدادات Firebase الخاصة بمطعم The Chef (the-chef-b5936)
+    ------------------------------------------------------------------ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4XO_fHlrzTA05MVfhZxnJZQ2Vp8xdYYE",
+      authDomain: "the-chef-b5936.firebaseapp.com",
+      projectId: "the-chef-b5936",
+      storageBucket: "the-chef-b5936.firebasestorage.app",
+      messagingSenderId: "303075332790",
+      appId: "1:303075332790:web:ef1fec74e4d0869a158c17",
+      measurementId: "G-R499F1JWNV",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ------------------------------------------------------------------
+       2. الشعار المدمج والثوابت
+    ------------------------------------------------------------------ */
+    const CHEF_BADGE_SRC = "data:image/jpeg;base64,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";
+    const THEME_KEY = "the_chef_theme_v1";
+
+    const state = {
+      categories: [],
+      items: [],
+      pendingNewCatImage: "",
+      pendingNewItemImage: "",
+      pendingConfirmAction: null,
+      toastTimer: null,
+      unsubCats: null,
+      unsubItems: null,
+      pendingRender: false,
+    };
+
+    /* ------------------------------------------------------------------
+       3. طبقة Firestore (مزامنة لحظية onSnapshot + CRUD كامل)
+    ------------------------------------------------------------------ */
+    function isEditingListField() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const inCats = active.closest && active.closest("#categoriesEditList");
+      const inPrices = active.closest && active.closest("#pricesEditList");
+      return Boolean((inCats || inPrices) && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"));
+    }
+
+    function scheduleSnapshotRender() {
+      renderStats();
+      renderCategorySelect();
+      if (isEditingListField()) {
+        state.pendingRender = true;
+        return;
+      }
+      state.pendingRender = false;
+      renderCategoriesEditList();
+      renderPricesEditList();
+    }
+
+    const DataStore = {
+      stopListening() {
+        if (typeof state.unsubCats === "function") {
+          state.unsubCats();
+          state.unsubCats = null;
+        }
+        if (typeof state.unsubItems === "function") {
+          state.unsubItems();
+          state.unsubItems = null;
+        }
+        state.pendingRender = false;
+      },
+
+      startListening() {
+        this.stopListening();
+
+        state.unsubCats = onSnapshot(
+          query(collection(db, "categories"), orderBy("createdAt", "asc"), limit(100)),
+          (snap) => {
+            state.categories = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            scheduleSnapshotRender();
+          },
+          (err) => {
+            console.error("Firestore categories onSnapshot error:", err);
+            showToast(translateFirestoreError(err), true);
+          }
+        );
+
+        state.unsubItems = onSnapshot(
+          query(collection(db, "items"), orderBy("createdAt", "asc"), limit(500)),
+          (snap) => {
+            state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            scheduleSnapshotRender();
+          },
+          (err) => {
+            console.error("Firestore items onSnapshot error:", err);
+            showToast(translateFirestoreError(err), true);
+          }
+        );
+      },
+
+      async addCategory({ ar, image }) {
+        const payload = {
+          ar: ar.trim(),
+          en: "",
+          image: image || "",
+          createdAt: serverTimestamp(),
+        };
+        const ref = await addDoc(collection(db, "categories"), payload);
+        return ref.id;
+      },
+
+      async updateCategoryName(catId, ar) {
+        await updateDoc(doc(db, "categories", catId), { ar: ar.trim() });
+      },
+
+      async updateCategoryImage(catId, image) {
+        await updateDoc(doc(db, "categories", catId), { image });
+      },
+
+      async deleteCategory(catId) {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "categories", catId));
+        const related = state.items.filter((it) => it.cat === catId);
+        for (const item of related) {
+          batch.delete(doc(db, "items", item.id));
+        }
+        await batch.commit();
+      },
+
+      async addItem({ cat, ar, priceSYP, desc, image }) {
+        const payload = {
+          cat,
+          ar: ar.trim(),
+          en: "",
+          desc: (desc || "").trim(),
+          priceSYP: Number(priceSYP) || 0,
+          image: image || "",
+          createdAt: serverTimestamp(),
+        };
+        const ref = await addDoc(collection(db, "items"), payload);
+        return ref.id;
+      },
+
+      async updateItem(itemId, { ar, priceSYP }) {
+        const cleanName = ar.trim();
+        const cleanPrice = Number(priceSYP) || 0;
+        await updateDoc(doc(db, "items", itemId), { ar: cleanName, priceSYP: cleanPrice });
+      },
+
+      async deleteItem(itemId) {
+        await deleteDoc(doc(db, "items", itemId));
+      },
+    };
+
+    /* ------------------------------------------------------------------
+       4. أدوات مساعدة + ترجمة أخطاء Firebase
+    ------------------------------------------------------------------ */
+    function escapeHTML(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, isError) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", !!isError);
+      toast.classList.add("show");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    function translateAuthError(code) {
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        case "auth/invalid-email":
+          return "يرجى إدخال بريد إلكتروني صحيح مسجّل في Firebase Auth.";
+        case "auth/too-many-requests":
+          return "تم حظر المحاولات مؤقتاً لكثرتها. حاول بعد قليل.";
+        case "auth/network-request-failed":
+          return "تعذّر الاتصال بالإنترنت. تأكد من الشبكة.";
+        case "auth/operation-not-allowed":
+          return "يرجى تفعيل Email/Password من Firebase Authentication.";
+        default:
+          return "تعذّر تسجيل الدخول. تحقق من البيانات وإعدادات Firebase.";
+      }
+    }
+
+    function translateFirestoreError(err) {
+      const code = err && err.code ? String(err.code) : "";
+      if (code === "permission-denied") {
+        return "تم رفض الصلاحية في Firestore. راجع قواعد الأمان (Rules).";
+      }
+      if (code === "unavailable") {
+        return "لا يوجد اتصال بقاعدة البيانات حالياً.";
+      }
+      return "حدث خطأ أثناء الاتصال بقاعدة البيانات.";
+    }
+
+    function openConfirm({ title, desc, onConfirm }) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalDesc").textContent = desc;
+      state.pendingConfirmAction = onConfirm;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+      state.pendingConfirmAction = null;
+    }
+
+    function compressImageFile(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("الرجاء اختيار ملف صورة صالح"));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذّر قراءة الصورة"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("تعذّر تحميل الصورة"));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#111111";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            if (kb > 450) {
+              reject(new Error("حجم الصورة كبير جداً بعد الضغط، اختر صورة أصغر."));
+              return;
+            }
+            resolve({ dataUrl, kb, width: w, height: h });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       5. الثيم (ليلي / نهاري — متزامن مع index.html)
+    ------------------------------------------------------------------ */
+    function loadTheme() {
+      try {
+        return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+      } catch (e) {
+        return "dark";
+      }
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        // ignore
+      }
+      const isDark = next === "dark";
+      document.querySelectorAll(".icon-sun").forEach((el) => {
+        el.style.display = isDark ? "block" : "none";
+      });
+      document.querySelectorAll(".icon-moon").forEach((el) => {
+        el.style.display = isDark ? "none" : "block";
+      });
+      document.getElementById("metaThemeColor").setAttribute("content", isDark ? "#0A0A0A" : "#F5F2E8");
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    /* ------------------------------------------------------------------
+       6. رسم واجهة الإدارة
+    ------------------------------------------------------------------ */
+    function renderStats() {
+      document.getElementById("adminStats").textContent = `${state.categories.length} أقسام • ${state.items.length} صنف`;
+    }
+
+    function renderCategorySelect() {
+      const select = document.getElementById("newItemCategory");
+      const current = select.value;
+      if (!state.categories.length) {
+        select.innerHTML = `<option value="">أضف قسماً أولاً</option>`;
+        return;
+      }
+      select.innerHTML = state.categories
+        .map((cat) => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.ar)}</option>`)
+        .join("");
+      if (current && state.categories.some((c) => c.id === current)) {
+        select.value = current;
+      }
+    }
+
+    function renderCategoriesEditList() {
+      const container = document.getElementById("categoriesEditList");
+      if (!state.categories.length) {
+        container.innerHTML = `<div class="empty-msg">لا توجد أقسام حالياً. أضف أول قسم من الأعلى.</div>`;
+        return;
+      }
+      container.innerHTML = state.categories
+        .map(
+          (cat) => `
+            <div class="cat-edit-card">
+              <div class="cat-edit-top">
+                <div class="row-thumb">
+                  <img src="${escapeHTML(cat.image || CHEF_BADGE_SRC)}" alt="${escapeHTML(cat.ar)}" />
+                </div>
+                <input type="text" class="field-input" data-cat-name-input="${escapeHTML(cat.id)}" value="${escapeHTML(cat.ar)}" aria-label="اسم القسم ${escapeHTML(cat.ar)}" />
+                <button type="button" class="save-btn" data-save-cat-name="${escapeHTML(cat.id)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>حفظ الاسم</span>
+                </button>
+              </div>
+              <div class="cat-edit-actions">
+                <label class="change-photo-btn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                  </svg>
+                  <span>تغيير الصورة</span>
+                  <input type="file" class="sr-file-input" accept="image/*" data-cat-img-input="${escapeHTML(cat.id)}" />
+                </label>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function renderPricesEditList() {
+      const container = document.getElementById("pricesEditList");
+      if (!state.categories.length) {
+        container.innerHTML = `<div class="empty-msg">لا توجد أقسام لعرض أصنافها.</div>`;
+        return;
+      }
+      container.innerHTML = state.categories
+        .map((cat) => {
+          const items = state.items.filter((it) => it.cat === cat.id);
+          const itemsHTML = items.length
+            ? items
+                .map(
+                  (it) => `
+                    <div class="item-edit-card">
+                      <div class="item-edit-top">
+                        <div class="row-thumb">
+                          <img src="${escapeHTML(it.image || cat.image || CHEF_BADGE_SRC)}" alt="${escapeHTML(it.ar)}" />
+                        </div>
+                        <input type="text" class="field-input" data-item-name-input="${escapeHTML(it.id)}" value="${escapeHTML(it.ar)}" aria-label="اسم الصنف" />
+                      </div>
+                      <div class="price-row-wrap">
+                        <input type="number" class="field-input" data-item-price-input="${escapeHTML(it.id)}" value="${escapeHTML(it.priceSYP)}" min="0" step="any" inputmode="decimal" aria-label="سعر الصنف بالليرة السورية" />
+                        <span class="price-suffix">ل.س</span>
+                      </div>
+                      <div class="item-edit-actions">
+                        <button type="button" class="save-btn" data-save-item="${escapeHTML(it.id)}">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                          <span>حفظ</span>
+                        </button>
+                        <button type="button" class="trash-btn" data-delete-item="${escapeHTML(it.id)}" aria-label="حذف ${escapeHTML(it.ar)}">
+                          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  `
+                )
+                .join("")
+            : `<div class="empty-msg">لا توجد أصناف داخل هذا القسم بعد.</div>`;
+
+          return `
+            <div class="cat-group-card">
+              <div class="cat-group-head">
+                <h3 class="cat-group-title">قسم: ${escapeHTML(cat.ar)} (${items.length} صنف)</h3>
+                <button type="button" class="danger-btn" data-delete-cat="${escapeHTML(cat.id)}">حذف القسم</button>
+              </div>
+              <div class="list-stack">${itemsHTML}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderCategorySelect();
+      renderCategoriesEditList();
+      renderPricesEditList();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.hidden = panel.id !== "tab-" + tabId;
+      });
+    }
+
+    function setLoginError(msg) {
+      const el = document.getElementById("loginError");
+      if (!msg) {
+        el.textContent = "";
+        el.hidden = true;
+      } else {
+        el.textContent = msg;
+        el.hidden = false;
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       7. ربط الأحداث
+    ------------------------------------------------------------------ */
+    function bindEvents() {
+      document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+      document.getElementById("loginThemeToggleBtn").addEventListener("click", toggleTheme);
+
+      // Show/hide password
+      document.getElementById("togglePasswordBtn").addEventListener("click", () => {
+        const input = document.getElementById("loginPassword");
+        const isPass = input.type === "password";
+        input.type = isPass ? "text" : "password";
+        document.getElementById("eyeOpenIcon").style.display = isPass ? "none" : "block";
+        document.getElementById("eyeClosedIcon").style.display = isPass ? "block" : "none";
+      });
+
+      // Login form submit
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const submitBtn = document.getElementById("loginSubmitBtn");
+
+        if (!email || !password) {
+          setLoginError("الرجاء إدخال اسم المستخدم وكلمة المرور.");
+          return;
+        }
+
+        setLoginError("");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "جاري الدخول...";
+
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          document.getElementById("loginPassword").value = "";
+        } catch (err) {
+          console.error("Firebase Auth error:", err);
+          setLoginError(translateAuthError(err && err.code));
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "تسجيل الدخول";
+        }
+      });
+
+      // Sign out
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+          showToast("تم تسجيل الخروج بنجاح");
+        } catch (err) {
+          console.error("Sign out error:", err);
+          showToast("تعذّر تسجيل الخروج", true);
+        }
+      });
+
+      // Tabs
+      document.querySelector(".tab-bar").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tab]");
+        if (btn) switchTab(btn.dataset.tab);
+      });
+
+      // New category image picker
+      document.getElementById("newCatImageInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const { dataUrl, kb, width, height } = await compressImageFile(file, 520, 0.72);
+          state.pendingNewCatImage = dataUrl;
+          document.getElementById("newCatPreviewImg").src = dataUrl;
+          document.getElementById("newCatPreviewMeta").textContent = `${width}×${height} • ${kb} KB`;
+          document.getElementById("newCatPreview").hidden = false;
+          document.getElementById("newCatImageLabel").textContent = "تغيير صورة القسم المختارة";
+        } catch (err) {
+          showToast(err.message || "خطأ في ضغط الصورة", true);
+        }
+      });
+
+      document.getElementById("clearNewCatImgBtn").addEventListener("click", () => {
+        state.pendingNewCatImage = "";
+        document.getElementById("newCatImageInput").value = "";
+        document.getElementById("newCatPreview").hidden = true;
+        document.getElementById("newCatImageLabel").textContent = "اختر صورة القسم من الاستوديو (ضغط تلقائي)";
+      });
+
+      // Add category
+      document.getElementById("addCategoryForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById("newCatName");
+        const name = nameInput.value.trim();
+        const btn = document.getElementById("addCategoryBtn");
+        if (!name) {
+          showToast("الرجاء إدخال اسم القسم", true);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "جاري الحفظ...";
+        try {
+          await DataStore.addCategory({ ar: name, image: state.pendingNewCatImage });
+          nameInput.value = "";
+          state.pendingNewCatImage = "";
+          document.getElementById("newCatImageInput").value = "";
+          document.getElementById("newCatPreview").hidden = true;
+          document.getElementById("newCatImageLabel").textContent = "اختر صورة القسم من الاستوديو (ضغط تلقائي)";
+          renderAll();
+          showToast("تمت إضافة القسم إلى Firebase بنجاح");
+        } catch (err) {
+          console.error("Add category error:", err);
+          showToast(translateFirestoreError(err), true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "إضافة القسم فوراً";
+        }
+      });
+
+      // Save existing category name
+      document.getElementById("categoriesEditList").addEventListener("click", async (e) => {
+        const saveBtn = e.target.closest("[data-save-cat-name]");
+        if (!saveBtn) return;
+        const catId = saveBtn.dataset.saveCatName;
+        const input = document.querySelector(`[data-cat-name-input="${CSS.escape(catId)}"]`);
+        const newName = input ? input.value.trim() : "";
+        if (!newName) {
+          showToast("اسم القسم لا يمكن أن يكون فارغاً", true);
+          return;
+        }
+        saveBtn.disabled = true;
+        try {
+          await DataStore.updateCategoryName(catId, newName);
+          renderAll();
+          showToast("تم حفظ اسم القسم");
+        } catch (err) {
+          console.error("Update category name error:", err);
+          showToast(translateFirestoreError(err), true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      // Change existing category image
+      document.getElementById("categoriesEditList").addEventListener("change", async (e) => {
+        const fileInput = e.target.closest("[data-cat-img-input]");
+        if (!fileInput) return;
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const catId = fileInput.dataset.catImgInput;
+        try {
+          const { dataUrl } = await compressImageFile(file, 520, 0.72);
+          await DataStore.updateCategoryImage(catId, dataUrl);
+          renderAll();
+          showToast("تم تحديث صورة القسم");
+        } catch (err) {
+          console.error("Update category image error:", err);
+          showToast(err && err.code ? translateFirestoreError(err) : (err.message || "تعذّر تحديث الصورة"), true);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+
+      // New item image picker
+      document.getElementById("newItemImageInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const { dataUrl, kb, width, height } = await compressImageFile(file, 520, 0.72);
+          state.pendingNewItemImage = dataUrl;
+          document.getElementById("newItemPreviewImg").src = dataUrl;
+          document.getElementById("newItemPreviewMeta").textContent = `${width}×${height} • ${kb} KB`;
+          document.getElementById("newItemPreview").hidden = false;
+          document.getElementById("newItemImageLabel").textContent = "تغيير صورة المنتج المختارة";
+        } catch (err) {
+          showToast(err.message || "خطأ في ضغط الصورة", true);
+        }
+      });
+
+      document.getElementById("clearNewItemImgBtn").addEventListener("click", () => {
+        state.pendingNewItemImage = "";
+        document.getElementById("newItemImageInput").value = "";
+        document.getElementById("newItemPreview").hidden = true;
+        document.getElementById("newItemImageLabel").textContent = "اختر صورة المنتج من الاستوديو (ضغط تلقائي)";
+      });
+
+      // Add item
+      document.getElementById("addItemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const cat = document.getElementById("newItemCategory").value;
+        const ar = document.getElementById("newItemName").value.trim();
+        const priceSYP = document.getElementById("newItemPrice").value;
+        const desc = document.getElementById("newItemDesc").value.trim();
+        const btn = document.getElementById("addItemBtn");
+        if (!cat) {
+          showToast("الرجاء إضافة قسم أولاً", true);
+          return;
+        }
+        if (!ar) {
+          showToast("الرجاء إدخال اسم المنتج", true);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "جاري الحفظ...";
+        try {
+          await DataStore.addItem({ cat, ar, priceSYP, desc, image: state.pendingNewItemImage });
+          document.getElementById("newItemName").value = "";
+          document.getElementById("newItemPrice").value = "";
+          document.getElementById("newItemDesc").value = "";
+          state.pendingNewItemImage = "";
+          document.getElementById("newItemImageInput").value = "";
+          document.getElementById("newItemPreview").hidden = true;
+          document.getElementById("newItemImageLabel").textContent = "اختر صورة المنتج من الاستوديو (ضغط تلقائي)";
+          renderAll();
+          showToast("تمت إضافة المنتج إلى Firebase بنجاح");
+        } catch (err) {
+          console.error("Add item error:", err);
+          showToast(translateFirestoreError(err), true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "إضافة المنتج فوراً";
+        }
+      });
+
+      // Save / Delete item or Delete category
+      document.getElementById("pricesEditList").addEventListener("click", async (e) => {
+        const saveBtn = e.target.closest("[data-save-item]");
+        if (saveBtn) {
+          const itemId = saveBtn.dataset.saveItem;
+          const nameInput = document.querySelector(`[data-item-name-input="${CSS.escape(itemId)}"]`);
+          const priceInput = document.querySelector(`[data-item-price-input="${CSS.escape(itemId)}"]`);
+          const ar = nameInput ? nameInput.value.trim() : "";
+          const priceSYP = priceInput ? Number(priceInput.value) : 0;
+          if (!ar) {
+            showToast("اسم الصنف لا يمكن أن يكون فارغاً", true);
+            return;
+          }
+          if (isNaN(priceSYP) || priceSYP < 0) {
+            showToast("الرجاء إدخال سعر صحيح", true);
+            return;
+          }
+          saveBtn.disabled = true;
+          try {
+            await DataStore.updateItem(itemId, { ar, priceSYP });
+            renderStats();
+            showToast("تم حفظ التعديل بنجاح");
+          } catch (err) {
+            console.error("Update item error:", err);
+            showToast(translateFirestoreError(err), true);
+          } finally {
+            saveBtn.disabled = false;
+          }
+          return;
+        }
+
+        const delItemBtn = e.target.closest("[data-delete-item]");
+        if (delItemBtn) {
+          const itemId = delItemBtn.dataset.deleteItem;
+          const item = state.items.find((it) => it.id === itemId);
+          if (!item) return;
+          openConfirm({
+            title: "حذف الصنف",
+            desc: `هل أنت متأكد من حذف «${item.ar}»؟`,
+            onConfirm: async () => {
+              try {
+                await DataStore.deleteItem(itemId);
+                renderAll();
+                showToast("تم حذف الصنف");
+              } catch (err) {
+                console.error("Delete item error:", err);
+                showToast(translateFirestoreError(err), true);
+              }
+            },
+          });
+          return;
+        }
+
+        const delCatBtn = e.target.closest("[data-delete-cat]");
+        if (delCatBtn) {
+          const catId = delCatBtn.dataset.deleteCat;
+          const cat = state.categories.find((c) => c.id === catId);
+          if (!cat) return;
+          const count = state.items.filter((it) => it.cat === catId).length;
+          openConfirm({
+            title: "حذف القسم بالكامل",
+            desc: `سيتم حذف قسم «${cat.ar}» وجميع الأصناف داخله (${count} صنف). هل تريد المتابعة؟`,
+            onConfirm: async () => {
+              try {
+                await DataStore.deleteCategory(catId);
+                renderAll();
+                showToast("تم حذف القسم");
+              } catch (err) {
+                console.error("Delete category error:", err);
+                showToast(translateFirestoreError(err), true);
+              }
+            },
+          });
+        }
+      });
+
+      // Confirm modal
+      document.getElementById("confirmNoBtn").addEventListener("click", closeConfirm);
+      document.getElementById("confirmModal").addEventListener("click", (e) => {
+        if (e.target.id === "confirmModal") closeConfirm();
+      });
+      document.getElementById("confirmYesBtn").addEventListener("click", async () => {
+        const fn = state.pendingConfirmAction;
+        closeConfirm();
+        if (fn) await fn();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeConfirm();
+      });
+      document.addEventListener("focusout", () => {
+        if (!state.pendingRender) return;
+        setTimeout(() => {
+          if (state.pendingRender && !isEditingListField()) {
+            state.pendingRender = false;
+            renderCategoriesEditList();
+            renderPricesEditList();
+          }
+        }, 120);
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       8. بوابة التحقق من Firebase Auth والتشغيل الأولي
+    ------------------------------------------------------------------ */
+    applyTheme(loadTheme());
+    document.getElementById("loginLogoImg").src = CHEF_BADGE_SRC;
+    document.getElementById("adminLogoImg").src = CHEF_BADGE_SRC;
+    bindEvents();
+
+    onAuthStateChanged(auth, (user) => {
+      const loading = document.getElementById("authLoading");
+      const loginScreen = document.getElementById("loginScreen");
+      const adminApp = document.getElementById("adminApp");
+
+      loading.hidden = true;
+
+      if (!user) {
+        DataStore.stopListening();
+        adminApp.hidden = true;
+        loginScreen.hidden = false;
+        state.categories = [];
+        state.items = [];
+        renderAll();
+        return;
+      }
+
+      loginScreen.hidden = true;
+      adminApp.hidden = false;
+      setLoginError("");
+      DataStore.startListening();
+    });
+  </script>
+</body>
+</html>
 
